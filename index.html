@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraCritic | AI Art & Writing Agent</title>
+    <!-- Google Fonts: Outfit (headings) & Inter (body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background glowing blobs -->
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+    <div class="glow-orb orb-3"></div>
+
+    <!-- App Shell -->
+    <div class="app-container">
+        
+        <!-- Header -->
+        <header>
+            <div class="logo">
+                <i class="fa-solid fa-wand-magic-sparkles logo-icon"></i>
+                <span>AURA<strong>CRITIC</strong></span>
+                <span class="badge">Agent v1.2</span>
+            </div>
+            <div class="header-actions">
+                <button class="settings-toggle-btn" id="settings-btn" title="API Settings">
+                    <i class="fa-solid fa-cog"></i> Configure API
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main>
+            <!-- 1. Selection & Input Section (Default View) -->
+            <section id="input-view" class="workspace-section active">
+                <div class="hero-intro">
+                    <h1>Submit Your Work to the <span class="gradient-text">AI Agent Council</span></h1>
+                    <p>Select a specialized critique persona, upload your creative writing or visual art, and receive a comprehensive, objective rating and upgrade plan.</p>
+                </div>
+
+                <!-- Agent Selector Grid -->
+                <div class="agent-grid">
+                    <!-- Writing Coach Agent -->
+                    <div class="agent-card active" data-agent="writing" id="agent-writing">
+                        <div class="agent-avatar avatar-writing">
+                            <i class="fa-solid fa-pen-nib"></i>
+                        </div>
+                        <div class="agent-info">
+                            <h3>Aether</h3>
+                            <span class="role-tag writing">Creative Writing Coach</span>
+                            <p>Analyzes narrative flow, lexical diversity, structural integrity, emotional impact, and tonal consistency.</p>
+                        </div>
+                        <div class="selection-indicator"><i class="fa-solid fa-circle-check"></i></div>
+                    </div>
+
+                    <!-- Art Critic Agent -->
+                    <div class="agent-card" data-agent="art" id="agent-art">
+                        <div class="agent-avatar avatar-art">
+                            <i class="fa-solid fa-palette"></i>
+                        </div>
+                        <div class="agent-info">
+                            <h3>Vesper</h3>
+                            <span class="role-tag art">Fine Art Critic</span>
+                            <p>Evaluates composition, spatial hierarchy, color harmony, stylistic technique, and depth of expression.</p>
+                        </div>
+                        <div class="selection-indicator"><i class="fa-solid fa-circle-check"></i></div>
+                    </div>
+                </div>
+
+                <!-- Input Sub-panels -->
+                <div class="input-panel glass-panel">
+                    
+                    <!-- Writing Input Form -->
+                    <div class="agent-input-container active" id="input-writing-container">
+                        <div class="input-header">
+                            <label for="writing-text"><i class="fa-solid fa-keyboard icon-inline"></i> Paste your prose, poem, script, or essay</label>
+                            <span class="char-count" id="char-counter">0 / 8,000 characters</span>
+                        </div>
+                        <textarea id="writing-text" placeholder="Write or paste your creative work here (minimum 50 words for a deep analysis)..." maxlength="8000"></textarea>
+                    </div>
+
+                    <!-- Art Input Form -->
+                    <div class="agent-input-container" id="input-art-container">
+                        <label><i class="fa-solid fa-image icon-inline"></i> Upload your artwork (PNG, JPG, JPEG, WEBP)</label>
+                        <div class="drop-zone" id="drop-zone">
+                            <div class="drop-zone-content" id="drop-zone-prompt">
+                                <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                                <p class="primary-text">Drag & drop your artwork file here or <span>browse files</span></p>
+                                <p class="secondary-text">Supported formats: Images up to 10MB</p>
+                            </div>
+                            <div class="preview-container hidden" id="preview-container">
+                                <img src="" alt="Artwork Preview" id="artwork-preview">
+                                <button class="remove-img-btn" id="remove-img-btn" type="button" title="Remove image">
+                                    <i class="fa-solid fa-times"></i>
+                                </button>
+                            </div>
+                            <input type="file" id="art-file-input" accept="image/png, image/jpeg, image/jpg, image/webp" class="hidden-file-input">
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="action-footer">
+                        <button class="btn btn-submit" id="submit-critique-btn">
+                            <i class="fa-solid fa-brain"></i> Initialize Critique Agent
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. Processing / Loading View -->
+            <section id="loading-view" class="workspace-section">
+                <div class="loading-container glass-panel">
+                    <div class="scanner-container">
+                        <div class="scan-bar"></div>
+                        <div class="agent-pulse-icon" id="loading-agent-icon">
+                            <i class="fa-solid fa-brain"></i>
+                        </div>
+                    </div>
+                    <h2>Agent Ingestion Loop Active</h2>
+                    <p class="loading-subtitle">The agent is inspecting your submission and generating feedback...</p>
+                    
+                    <!-- Scrolling Live Thought Log -->
+                    <div class="thought-log-container">
+                        <div class="thought-log-header">
+                            <span class="dot-blink"></span> LIVE AGENT REASONING STREAM
+                        </div>
+                        <div class="thought-log" id="thought-log-lines">
+                            <!-- Streamed steps appear here -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. Results Dashboard View -->
+            <section id="results-view" class="workspace-section">
+                
+                <!-- Summary Card -->
+                <div class="results-header-grid">
+                    <div class="critic-summary-card glass-panel">
+                        <div class="agent-critique-avatar" id="results-agent-avatar">
+                            <i class="fa-solid fa-user-ninja"></i>
+                        </div>
+                        <div class="critic-title-block">
+                            <h2 id="critique-agent-name">Aether</h2>
+                            <p class="role-tag" id="critique-agent-role">Creative Writing Coach</p>
+                            <p class="evaluation-timestamp"><i class="fa-regular fa-clock"></i> Analysis Completed <span id="timestamp-val">Just Now</span></p>
+                        </div>
+                        
+                        <!-- Circular Score Widget -->
+                        <div class="circular-score-wrapper">
+                            <div class="score-circle">
+                                <svg viewBox="0 0 100 100">
+                                    <circle class="bg" cx="50" cy="50" r="42"></circle>
+                                    <circle class="meter" cx="50" cy="50" r="42" id="score-meter-circle" stroke-dasharray="264" stroke-dashoffset="264"></circle>
+                                </svg>
+                                <div class="score-value">
+                                    <span class="number" id="score-val">8.5</span>
+                                    <span class="total">/10</span>
+                                </div>
+                            </div>
+                            <div class="rating-badge" id="rating-badge-txt">EXCELLENT</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Analysis Body -->
+                <div class="results-detail-grid">
+                    <!-- Metrics Breakdown -->
+                    <div class="metrics-panel glass-panel">
+                        <h3><i class="fa-solid fa-chart-bar header-icon"></i> Evaluation Metrics</h3>
+                        <div class="metrics-list" id="metrics-bars-container">
+                            <!-- Populated dynamically by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Critique Texts -->
+                    <div class="critique-text-panel glass-panel">
+                        <!-- Custom Tab Navigation for results -->
+                        <div class="results-tabs">
+                            <button class="result-tab active" data-target="tab-overview"><i class="fa-solid fa-align-left"></i> Core Critique</button>
+                            <button class="result-tab" data-target="tab-strengths"><i class="fa-solid fa-thumbs-up"></i> Strengths</button>
+                            <button class="result-tab" data-target="tab-improvements"><i class="fa-solid fa-wrench"></i> Improvement Plan</button>
+                        </div>
+
+                        <!-- Tab Contents -->
+                        <div class="tab-content active" id="tab-overview">
+                            <h4>Executive Summary</h4>
+                            <p class="critique-paragraph" id="critique-summary-text">...</p>
+                            <h4>Detailed Analysis</h4>
+                            <p class="critique-paragraph" id="critique-details-text">...</p>
+                        </div>
+
+                        <div class="tab-content" id="tab-strengths">
+                            <h4>Key Strengths</h4>
+                            <ul class="feedback-list green-indicators" id="strengths-list">
+                                <!-- Populated dynamically -->
+                            </ul>
+                        </div>
+
+                        <div class="tab-content" id="tab-improvements">
+                            <h4>Actionable Steps for Revision</h4>
+                            <ul class="feedback-list orange-indicators" id="improvements-list">
+                                <!-- Populated dynamically -->
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer resets -->
+                <div class="results-actions">
+                    <button class="btn btn-secondary" id="restart-btn">
+                        <i class="fa-solid fa-arrow-left"></i> Submit New Work
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- API Settings Modal -->
+        <div class="settings-modal" id="settings-modal">
+            <div class="modal-content glass-panel">
+                <div class="modal-header">
+                    <h3><i class="fa-solid fa-sliders"></i> Agent Configuration</h3>
+                    <button class="close-modal-btn" id="close-settings-btn"><i class="fa-solid fa-times"></i></button>
+                </div>
+                <div class="modal-body">
+                    <div class="config-toggle">
+                        <span class="toggle-label">Evaluation Engine:</span>
+                        <div class="toggle-switch-container">
+                            <button class="toggle-btn active" id="mode-demo" type="button">Demo (Mock AI)</button>
+                            <button class="toggle-btn" id="mode-live" type="button">Live (Gemini AI)</button>
+                        </div>
+                    </div>
+
+                    <div class="mode-description" id="mode-desc-text">
+                        Currently in <strong>Demo Mode</strong>. The agent uses local mock logic to provide detailed evaluations. Perfect for reviewing layout and performance immediately.
+                    </div>
+
+                    <div class="api-key-group hidden" id="api-key-group">
+                        <label for="api-key-input">Gemini API Key</label>
+                        <div class="input-with-icon">
+                            <i class="fa-solid fa-key input-icon"></i>
+                            <input type="password" id="api-key-input" placeholder="AIzaSy...">
+                            <button class="toggle-visibility-btn" id="toggle-key-visibility" type="button">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                        <p class="help-text">Your API key is saved locally in your browser and never leaves your computer. You can get a free key from the <a href="https://aistudio.google.com/" target="_blank">Google AI Studio</a>.</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-primary" id="save-settings-btn">Save Configurations</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification Toast -->
+        <div class="toast hidden" id="toast">
+            <span id="toast-message">Configuration saved successfully.</span>
+        </div>
+
+        <!-- Global Footer -->
+        <footer>
+            <p>&copy; 2026 AuraCritic. Powered by Autonomous Agentic Workflows.</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
